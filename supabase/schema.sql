@@ -1,0 +1,10 @@
+-- Black Hot Academy schema. Replace ADMIN_EMAIL in the policies with the admin email.
+create table if not exists public.students (id uuid primary key default gen_random_uuid(), full_name text not null, email text not null unique, created_at timestamptz not null default now(), access_enabled boolean not null default true);
+create table if not exists public.lessons (id uuid primary key default gen_random_uuid(), title text not null, module_name text, description text, video_url text, sort_order int default 0, published boolean not null default false, created_at timestamptz not null default now());
+create table if not exists public.materials (id uuid primary key default gen_random_uuid(), title text not null, resource_url text, file_path text, created_at timestamptz not null default now());
+create table if not exists public.whatsapp_groups (id uuid primary key default gen_random_uuid(), title text not null, description text, invite_url text not null, created_at timestamptz not null default now());
+alter table public.students enable row level security; alter table public.lessons enable row level security; alter table public.materials enable row level security; alter table public.whatsapp_groups enable row level security;
+create policy "admin manages students" on public.students for all to authenticated using (lower(auth.jwt()->>'email') = lower('ADMIN_EMAIL')) with check (lower(auth.jwt()->>'email') = lower('ADMIN_EMAIL'));
+create policy "admin manages lessons" on public.lessons for all to authenticated using (lower(auth.jwt()->>'email') = lower('ADMIN_EMAIL')) with check (lower(auth.jwt()->>'email') = lower('ADMIN_EMAIL'));
+create policy "admin manages materials" on public.materials for all to authenticated using (lower(auth.jwt()->>'email') = lower('ADMIN_EMAIL')) with check (lower(auth.jwt()->>'email') = lower('ADMIN_EMAIL'));
+create policy "admin manages groups" on public.whatsapp_groups for all to authenticated using (lower(auth.jwt()->>'email') = lower('ADMIN_EMAIL')) with check (lower(auth.jwt()->>'email') = lower('ADMIN_EMAIL'));
